@@ -1,0 +1,6 @@
+{
+  "name": "GENSAN IT - ONLINE ITEM REQUEST",
+  "description": "GENSAN IT - Online Item Request portal with Pipefy-style Kanban workflow, IT admin login management, SQLite database persistence, and automated Gmail notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,345 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public display profile for a signed-in Firebase user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name of the user.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Avatar URL from Google profile.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "photoURL", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Private PII record containing verified user email, isolated from public profiles.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Authentication UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address of the user.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when private record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when private record was last updated."
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized IT Admin user record in Firestore.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase UID of the IT Admin.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "IT Admin Google email address.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Full name of the IT Admin.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Super Admin", "IT Admin", "IT Support"],
+          "description": "Authorized IT role.",
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin entry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin entry was last updated."
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "FirestoreItemRequest": {
+      "title": "FirestoreItemRequest",
+      "description": "Online IT Item Request persisted in Firestore for signed-in users and IT Admins.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase UID of the requester.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ticketCode": {
+          "type": "string",
+          "description": "Unique IT request ticket identifier.",
+          "minLength": 8,
+          "maxLength": 40,
+          "pattern": "^ITR-[0-9]{4}-[0-9]{4,8}$"
+        },
+        "stage": {
+          "type": "string",
+          "enum": ["inbox", "inventory_check", "pending", "deployment", "done"],
+          "description": "Current workflow stage of the request.",
+          "maxLength": 24
+        },
+        "department": {
+          "type": "string",
+          "description": "Requesting department or campaign.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "employeeName": {
+          "type": "string",
+          "description": "Name of requesting employee.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "employeeEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address of requesting employee.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "itemRequest": {
+          "type": "string",
+          "description": "Requested hardware or cable item.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "itemRequestOther": {
+          "type": "string",
+          "description": "Custom item text when Others is chosen.",
+          "maxLength": 120
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Requested quantity (1 to 500)."
+        },
+        "requestDetails": {
+          "type": "string",
+          "description": "Station, area, and reason details.",
+          "minLength": 3,
+          "maxLength": 2000
+        },
+        "dateNeeded": {
+          "type": "string",
+          "description": "Date needed in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "checkedByIt": {
+          "type": "string",
+          "description": "IT personnel who pre-checked the request.",
+          "maxLength": 120
+        },
+        "urgencyLevel": {
+          "type": "string",
+          "enum": ["", "Low", "Medium", "High", "Urgent"],
+          "description": "IT-assigned urgency priority.",
+          "maxLength": 20
+        },
+        "inboxNote": {
+          "type": "string",
+          "description": "IT Inbox review note.",
+          "maxLength": 1000
+        },
+        "itDirected": {
+          "type": "string",
+          "description": "Assigned IT technician.",
+          "maxLength": 120
+        },
+        "inventoryAvailable": {
+          "type": "string",
+          "enum": ["", "Yes", "No"],
+          "description": "Inventory stock availability.",
+          "maxLength": 10
+        },
+        "dateItemAvailable": {
+          "type": "string",
+          "description": "Date item is available.",
+          "maxLength": 30
+        },
+        "itemDeliveredTo": {
+          "type": "string",
+          "description": "Target station or employee for delivery.",
+          "maxLength": 160
+        },
+        "inventoryComments": {
+          "type": "string",
+          "description": "Inventory check comments.",
+          "maxLength": 1000
+        },
+        "pendingDateAvailable": {
+          "type": "string",
+          "description": "Expected date available if pending.",
+          "maxLength": 30
+        },
+        "pendingNotes": {
+          "type": "string",
+          "description": "Procurement or pending notes.",
+          "maxLength": 1000
+        },
+        "itAppointed": {
+          "type": "string",
+          "description": "IT technician appointed for deployment.",
+          "maxLength": 120
+        },
+        "deliveryDate": {
+          "type": "string",
+          "description": "Scheduled deployment delivery date.",
+          "maxLength": 30
+        },
+        "checklistContacted": {
+          "type": "boolean",
+          "description": "Whether requester was contacted."
+        },
+        "checklistRemovedInventory": {
+          "type": "boolean",
+          "description": "Whether item was removed from inventory."
+        },
+        "checklistDelivered": {
+          "type": "boolean",
+          "description": "Whether item was delivered to station."
+        },
+        "checklistSetupTransferred": {
+          "type": "boolean",
+          "description": "Whether item setup/transfer is complete."
+        },
+        "deploymentComments": {
+          "type": "string",
+          "description": "Deployment notes.",
+          "maxLength": 1000
+        },
+        "dateTaskDone": {
+          "type": "string",
+          "description": "Completion date.",
+          "maxLength": 30
+        },
+        "taskDoneBy": {
+          "type": "string",
+          "description": "IT technician who completed deployment.",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when request was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when request was last updated."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "ticketCode",
+        "stage",
+        "department",
+        "employeeName",
+        "employeeEmail",
+        "itemRequest",
+        "itemRequestOther",
+        "quantity",
+        "requestDetails",
+        "dateNeeded",
+        "checkedByIt",
+        "urgencyLevel",
+        "inboxNote",
+        "itDirected",
+        "inventoryAvailable",
+        "dateItemAvailable",
+        "itemDeliveredTo",
+        "inventoryComments",
+        "pendingDateAvailable",
+        "pendingNotes",
+        "itAppointed",
+        "deliveryDate",
+        "checklistContacted",
+        "checklistRemovedInventory",
+        "checklistDelivered",
+        "checklistSetupTransferred",
+        "deploymentComments",
+        "dateTaskDone",
+        "taskDoneBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public user display profile keyed by Firebase UID."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Owner-isolated private user PII record."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted IT Admin registry keyed by Firebase UID."
+    },
+    "/itemRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FirestoreItemRequest" },
+      "description": "Online IT Item Request records synced for authenticated users and IT Admins."
+    }
+  }
+}

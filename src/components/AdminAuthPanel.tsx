@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { Lock } from 'lucide-react';
 import { api, setAdminToken } from '../lib/api';
-import { signInWithFirebaseGoogle } from '../lib/firebase';
+import {
+  formatFirebaseAuthError,
+  signInWithFirebaseGoogle,
+} from '../lib/firebase';
 import type { ItAdmin } from '../types';
 
 interface AdminAuthPanelProps {
@@ -46,9 +49,7 @@ export const AdminAuthPanel: React.FC<AdminAuthPanelProps> = ({
       setAdminToken(result.token);
       onAuthenticated(result.admin);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Google IT Admin sign-in failed.'
-      );
+      setError(formatFirebaseAuthError(err, 'Google IT Admin sign-in failed.'));
     } finally {
       setGoogleLoading(false);
     }

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Database, Download, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Database, Download, Pencil, Plus, RefreshCw, Trash2, Upload, X } from 'lucide-react';
 import { api } from '../lib/api';
 import { formatReadableDate, getDisplayItemName } from '../lib/emailTemplates';
 import type { AdminRole, EmailLog, ItAdmin, ItemRequest } from '../types';
@@ -53,6 +53,8 @@ export const ItAdminManagement: React.FC<ItAdminManagementProps> = ({
 
   // Delete confirmation
   const [deleteTarget, setDeleteTarget] = useState<ItAdmin | null>(null);
+  const [restoringBackup, setRestoringBackup] = useState(false);
+  const backupFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const canManage = currentAdmin.role !== 'IT Support';
 
@@ -244,6 +246,57 @@ export const ItAdminManagement: React.FC<ItAdminManagementProps> = ({
     link.download = `it-item-requests-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleExportJsonBackup = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      requests: dbRequests,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json;charset=utf-8;',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `gensan-it-requests-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportJsonBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setRestoringBackup(true);
+    setError('');
+    setNotice('');
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as
+        | { requests?: Array<Record<string, unknown>> }
+        | Array<Record<string, unknown>>;
+      const list = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray(parsed?.requests)
+          ? parsed.requests
+          : [];
+      if (list.length === 0) {
+        setError('Backup file does not contain any valid item requests.');
+        return;
+      }
+      const res = await api.restoreRequestsFromCloud(list);
+      setNotice(`Restored ${res.restored} request(s) into the database.`);
+      await loadDatabaseOverview();
+      onTeamChanged();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Unable to restore backup JSON file.'
+      );
+    } finally {
+      setRestoringBackup(false);
+    }
   };
 
   return (
@@ -454,15 +507,43 @@ export const ItAdminManagement: React.FC<ItAdminManagementProps> = ({
                 Reload
               </button>
 
+              <input
+                ref={backupFileInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={handleImportJsonBackup}
+                className="hidden"
+              />
+
+              <button
+                type="button"
+                onClick={() => backupFileInputRef.current?.click()}
+                disabled={restoringBackup}
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-[#0A1E38] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-cyan-400/50 hover:text-white disabled:opacity-60"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                {restoringBackup ? 'Restoring...' : 'Restore JSON'}
+              </button>
+
               {dbTab === 'item_requests' && dbRequests.length > 0 && (
-                <button
-                  type="button"
-                  onClick={handleExportRequestsCsv}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Export CSV
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={handleExportJsonBackup}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-[#0A1E38] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-cyan-400/50 hover:text-white"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Backup JSON
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleExportRequestsCsv}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Export CSV
+                  </button>
+                </>
               )}
             </div>
           </div>

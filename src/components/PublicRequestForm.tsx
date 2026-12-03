@@ -4,6 +4,7 @@ import type { User } from 'firebase/auth';
 import { api } from '../lib/api';
 import { getDisplayItemName } from '../lib/emailTemplates';
 import {
+  formatFirebaseAuthError,
   saveItemRequestToFirestore,
   subscribeMyFirestoreRequests,
   type FirestoreSyncedRequest,
@@ -467,7 +468,9 @@ export const PublicRequestForm: React.FC<PublicRequestFormProps> = ({
                 try {
                   await onGoogleSignIn();
                 } catch (err) {
-                  setSyncError(err instanceof Error ? err.message : 'Google Sign-In cancelled.');
+                  setSyncError(
+                    formatFirebaseAuthError(err, 'Google Sign-In cancelled.')
+                  );
                 } finally {
                   setAuthBusy(false);
                 }

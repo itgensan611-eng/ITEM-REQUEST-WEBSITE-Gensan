@@ -4,6 +4,7 @@ import { api, setAdminToken } from './lib/api';
 import {
   checkIsFirebaseAdmin,
   deleteFirestoreRequest,
+  formatFirebaseAuthError,
   isBootstrappedFirebaseAdmin,
   signInWithFirebaseGoogle,
   signOutFirebase,
@@ -258,12 +259,14 @@ export default function App() {
     try {
       const res = await connectGmailAccount();
       if (res) {
+        setFirebaseUser(res.user);
+        setFirebaseAuthReady(true);
         setGmailAccessToken(res.accessToken);
         setGmailEmail(res.user.email || null);
         showToast(`Connected Gmail sender: ${res.user.email || 'Authorized'}`);
       }
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Gmail sign-in cancelled.');
+      showToast(formatFirebaseAuthError(err, 'Gmail sign-in cancelled.'));
     }
   };
 
@@ -451,23 +454,18 @@ export default function App() {
                 </div>
               </>
             ) : (
-              <>
-                <span className="hidden text-sm font-medium text-cyan-200/80 md:inline whitespace-nowrap shrink-0">
-                  SixEleven BPO Operations
-                </span>
-                <div className="flex items-center shrink-0">
-                  <a
-                    href="/it-admin"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigateToTab('kanban');
-                    }}
-                    className="rounded-lg border border-cyan-500/35 bg-[#091D38] px-4 py-2 text-xs font-medium text-slate-100 transition-colors hover:border-emerald-400/60 hover:bg-[#0D284C] whitespace-nowrap shrink-0"
-                  >
-                    IT Admin Portal
-                  </a>
-                </div>
-              </>
+              <div className="flex items-center shrink-0">
+                <a
+                  href="/it-admin"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToTab('kanban');
+                  }}
+                  className="rounded-lg border border-cyan-500/35 bg-[#091D38] px-4 py-2 text-xs font-medium text-slate-100 transition-colors hover:border-emerald-400/60 hover:bg-[#0D284C] whitespace-nowrap shrink-0"
+                >
+                  IT Admin Portal
+                </a>
+              </div>
             )}
           </div>
         </header>
@@ -476,7 +474,7 @@ export default function App() {
         {toast && (
           <div
             role="status"
-            className="fixed bottom-5 right-5 z-50 max-w-md rounded-lg border border-emerald-400/40 bg-[#081A33]/95 px-4 py-3 text-sm text-slate-100 backdrop-blur-md shadow-xl"
+            className="fixed bottom-5 right-5 z-[60] max-w-md rounded-lg border border-emerald-400/40 bg-[#081A33]/95 px-4 py-3 text-sm text-slate-100 backdrop-blur-md shadow-xl"
           >
             {toast}
           </div>

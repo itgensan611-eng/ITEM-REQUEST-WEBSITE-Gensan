@@ -188,6 +188,27 @@ function mapDocToSyncedRequest(id: string, data: DocumentData): FirestoreSyncedR
   };
 }
 
+export function formatFirebaseAuthError(
+  err: unknown,
+  fallback = 'Google sign-in failed.'
+): string {
+  const raw = err instanceof Error ? err.message : String(err || '');
+  if (raw.includes('auth/unauthorized-domain')) {
+    const host =
+      typeof window !== 'undefined' && window.location?.hostname
+        ? window.location.hostname
+        : 'your-app-domain';
+    return `Domain "${host}" is not authorized in Firebase yet. Open Firebase Console → Authentication → Settings → Authorized domains and add "${host}".`;
+  }
+  if (raw.includes('auth/popup-closed-by-user')) {
+    return 'Google sign-in popup was closed before completing.';
+  }
+  if (raw.includes('auth/popup-blocked')) {
+    return 'Google sign-in popup was blocked by your browser. Allow popups for this site and try again.';
+  }
+  return err instanceof Error && err.message ? err.message : fallback;
+}
+
 export async function signInWithFirebaseGoogle(): Promise<User> {
   const result = await signInWithPopup(auth, googleAuthProvider);
   await syncUserProfileToFirestore(result.user);
